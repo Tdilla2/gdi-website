@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run dev:*)",
+      "Bash(cmd.exe /c \"node --version\")",
+      "Bash(cmd.exe /c \"npm --version\")",
+      "Bash(cmd.exe /c \"where node\")",
+      "Bash(cmd.exe //c \"node --version 2>&1\")",
+      "Read(//c/Program Files/**)",
+      "Bash(cmd.exe //c \"node --version\")",
+      "Bash(node:*)",
+      "Bash(npm --version:*)",
+      "Bash(cmd.exe //c \"start http://localhost:5173\")",
+      "Bash(cmd.exe //c \"start http://localhost:5174/products/kidtracker\")",
+      "Bash(curl:*)",
+      "Bash(aws:*)",
+      "Bash(amplify:*)",
+      "Bash(git -C /c/Users/thoma/Downloads/gdi-website-main/gdi-website-main status)",
+      "Bash(git init:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git config:*)"
+    ]
+  }
+}

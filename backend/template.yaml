@@ -1,0 +1,81 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: GDI Website Contact Form Backend
+
+Parameters:
+  RecaptchaSecretKey:
+    Type: String
+    Description: Google reCAPTCHA secret key
+    NoEcho: true
+  AllowedOrigins:
+    Type: String
+    Description: Comma-separated list of allowed CORS origins
+    Default: 'http://localhost:5173,http://localhost:5174'
+  SesEmail:
+    Type: String
+    Description: Email address for sending/receiving contact form submissions
+    Default: 'info@gdidigitalsolutions.com'
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - prod
+
+Globals:
+  Function:
+    Timeout: 10
+    Runtime: nodejs18.x
+    MemorySize: 128
+
+Resources:
+  ContactFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub 'gdi-contact-form-${Environment}'
+      Handler: src/contact.handler
+      CodeUri: .
+      Environment:
+        Variables:
+          RECAPTCHA_SECRET_KEY: !Ref RecaptchaSecretKey
+          ALLOWED_ORIGINS: !Ref AllowedOrigins
+          SES_EMAIL: !Ref SesEmail
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - ses:SendEmail
+                - ses:SendRawEmail
+              Resource: '*'
+      Events:
+        ContactApi:
+          Type: Api
+          Properties:
+            Path: /contact
+            Method: POST
+            RestApiId: !Ref ContactApi
+        ContactApiOptions:
+          Type: Api
+          Properties:
+            Path: /contact
+            Method: OPTIONS
+            RestApiId: !Ref ContactApi
+
+  ContactApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      Name: !Sub 'gdi-contact-api-${Environment}'
+      StageName: !Ref Environment
+      Cors:
+        AllowMethods: "'POST, OPTIONS'"
+        AllowHeaders: "'Content-Type'"
+        AllowOrigin: "'*'"
+
+Outputs:
+  ApiEndpoint:
+    Description: API Gateway endpoint URL
+    Value: !Sub 'https://${ContactApi}.execute-api.${AWS::Region}.amazonaws.com/${Environment}/contact'
+  ContactFunctionArn:
+    Description: Contact Lambda Function ARN
+    Value: !GetAtt ContactFunction.Arn
